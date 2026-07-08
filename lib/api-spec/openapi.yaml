@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: registries
+    description: Investment gift registry operations
+  - name: contributions
+    description: Gift contribution operations
+  - name: stats
+    description: Platform-wide statistics
 paths:
   /healthz:
     get:
@@ -24,6 +30,196 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /registries:
+    post:
+      operationId: createRegistry
+      tags: [registries]
+      summary: Create a new investment gift registry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistryWithToken"
+
+  /registries/{slug}:
+    get:
+      operationId: getRegistry
+      tags: [registries]
+      summary: Get a public registry by its shareable slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateRegistry
+      tags: [registries]
+      summary: Update a registry (requires edit token)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Edit-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistryUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registry"
+        "403":
+          description: Invalid edit token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /registries/{slug}/manage:
+    get:
+      operationId: getRegistryForManagement
+      tags: [registries]
+      summary: Get full registry details (with contributions) for the creator
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Edit-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistryManageView"
+        "403":
+          description: Invalid edit token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /registries/{slug}/contributions:
+    get:
+      operationId: listContributions
+      tags: [contributions]
+      summary: List contributions (gifts) for a registry
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contribution"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createContribution
+      tags: [contributions]
+      summary: Gift money to a registry
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contribution"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats/platform:
+    get:
+      operationId: getPlatformStats
+      tags: [stats]
+      summary: Aggregate platform-wide stats for the landing page
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +230,191 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    OccasionType:
+      type: string
+      enum:
+        - wedding
+        - graduation
+        - baby_arrival
+        - business_launch
+        - housewarming
+        - birthday
+        - retirement
+        - custom
+
+    InvestmentType:
+      type: string
+      enum:
+        - stocks_etfs
+        - high_yield_savings
+        - business_capital
+        - crypto
+
+    Registry:
+      type: object
+      description: Public view of a registry (no edit token)
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        occasion:
+          $ref: "#/components/schemas/OccasionType"
+        customOccasionLabel:
+          type: ["string", "null"]
+        title:
+          type: string
+        description:
+          type: string
+        goalAmount:
+          type: number
+        currentAmount:
+          type: number
+        investmentType:
+          $ref: "#/components/schemas/InvestmentType"
+        creatorName:
+          type: string
+        contributorCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - slug
+        - occasion
+        - customOccasionLabel
+        - title
+        - description
+        - goalAmount
+        - currentAmount
+        - investmentType
+        - creatorName
+        - contributorCount
+        - createdAt
+
+    RegistryWithToken:
+      allOf:
+        - $ref: "#/components/schemas/Registry"
+        - type: object
+          properties:
+            editToken:
+              type: string
+          required:
+            - editToken
+
+    RegistryManageView:
+      allOf:
+        - $ref: "#/components/schemas/Registry"
+        - type: object
+          properties:
+            contributions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Contribution"
+          required:
+            - contributions
+
+    RegistryInput:
+      type: object
+      properties:
+        occasion:
+          $ref: "#/components/schemas/OccasionType"
+        customOccasionLabel:
+          type: string
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        goalAmount:
+          type: number
+          minimum: 1
+        investmentType:
+          $ref: "#/components/schemas/InvestmentType"
+        creatorName:
+          type: string
+          minLength: 1
+      required:
+        - occasion
+        - title
+        - description
+        - goalAmount
+        - investmentType
+        - creatorName
+
+    RegistryUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        goalAmount:
+          type: number
+          minimum: 1
+        investmentType:
+          $ref: "#/components/schemas/InvestmentType"
+
+    Contribution:
+      type: object
+      properties:
+        id:
+          type: string
+        registryId:
+          type: string
+        contributorName:
+          type: string
+        amount:
+          type: number
+        message:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - registryId
+        - contributorName
+        - amount
+        - message
+        - createdAt
+
+    ContributionInput:
+      type: object
+      properties:
+        contributorName:
+          type: string
+        amount:
+          type: number
+          minimum: 1
+        message:
+          type: string
+      required:
+        - amount
+
+    PlatformStats:
+      type: object
+      properties:
+        totalRegistries:
+          type: integer
+        totalAmountPooled:
+          type: number
+        totalContributors:
+          type: integer
+        totalContributions:
+          type: integer
+      required:
+        - totalRegistries
+        - totalAmountPooled
+        - totalContributors
+        - totalContributions

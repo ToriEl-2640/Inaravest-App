@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "InaraVest"
+version = "1.0.0"
+id = "artifacts/inaravest"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25148
+
+[services.development]
+run = "pnpm --filter @workspace/inaravest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/inaravest", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/inaravest/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25148"
+BASE_PATH = "/"

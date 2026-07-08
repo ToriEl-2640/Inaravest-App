@@ -1,0 +1,1 @@
+- [Orval path+query param collision](orval-param-collision.md) — combined path+query params on one operation break codegen; use a header instead.
