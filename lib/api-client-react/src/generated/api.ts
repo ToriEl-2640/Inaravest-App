@@ -28,8 +28,7 @@ import type {
   Registry,
   RegistryInput,
   RegistryManageView,
-  RegistryUpdate,
-  RegistryWithToken
+  RegistryUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -146,11 +145,11 @@ export const getCreateRegistryUrl = () => {
 }
 
 /**
- * @summary Create a new investment gift registry
+ * @summary Create a new investment gift registry (requires sign-in)
  */
-export const createRegistry = async (registryInput: RegistryInput, options?: RequestInit): Promise<RegistryWithToken> => {
+export const createRegistry = async (registryInput: RegistryInput, options?: RequestInit): Promise<Registry> => {
 
-  return customFetch<RegistryWithToken>(getCreateRegistryUrl(),
+  return customFetch<Registry>(getCreateRegistryUrl(),
   {
     ...options,
     method: 'POST',
@@ -163,7 +162,7 @@ export const createRegistry = async (registryInput: RegistryInput, options?: Req
 
 
 
-export const getCreateRegistryMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateRegistryMutationOptions = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRegistry>>, TError,{data: BodyType<RegistryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createRegistry>>, TError,{data: BodyType<RegistryInput>}, TContext> => {
 
@@ -192,12 +191,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateRegistryMutationResult = NonNullable<Awaited<ReturnType<typeof createRegistry>>>
     export type CreateRegistryMutationBody = BodyType<RegistryInput>
-    export type CreateRegistryMutationError = ErrorType<unknown>
+    export type CreateRegistryMutationError = ErrorType<ErrorResponse>
 
     /**
- * @summary Create a new investment gift registry
+ * @summary Create a new investment gift registry (requires sign-in)
  */
-export const useCreateRegistry = <TError = ErrorType<unknown>,
+export const useCreateRegistry = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRegistry>>, TError,{data: BodyType<RegistryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createRegistry>>,
@@ -207,6 +206,83 @@ export const useCreateRegistry = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getCreateRegistryMutationOptions(options));
     }
+
+export const getListMyRegistriesUrl = () => {
+
+
+
+
+  return `/api/registries/mine`
+}
+
+/**
+ * @summary List registries created by the signed-in user
+ */
+export const listMyRegistries = async ( options?: RequestInit): Promise<Registry[]> => {
+
+  return customFetch<Registry[]>(getListMyRegistriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyRegistriesQueryKey = () => {
+    return [
+    `/api/registries/mine`
+    ] as const;
+    }
+
+
+export const getListMyRegistriesQueryOptions = <TData = Awaited<ReturnType<typeof listMyRegistries>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyRegistries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyRegistriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyRegistries>>> = ({ signal }) => listMyRegistries({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyRegistries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyRegistriesQueryResult = NonNullable<Awaited<ReturnType<typeof listMyRegistries>>>
+export type ListMyRegistriesQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List registries created by the signed-in user
+ */
+
+export function useListMyRegistries<TData = Awaited<ReturnType<typeof listMyRegistries>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyRegistries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyRegistriesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetRegistryUrl = (slug: string,) => {
 
@@ -294,7 +370,7 @@ export const getUpdateRegistryUrl = (slug: string,) => {
 }
 
 /**
- * @summary Update a registry (requires edit token)
+ * @summary Update a registry (requires sign-in as the creator)
  */
 export const updateRegistry = async (slug: string,
     registryUpdate: RegistryUpdate, options?: RequestInit): Promise<Registry> => {
@@ -344,7 +420,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateRegistryMutationError = ErrorType<ErrorResponse>
 
     /**
- * @summary Update a registry (requires edit token)
+ * @summary Update a registry (requires sign-in as the creator)
  */
 export const useUpdateRegistry = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRegistry>>, TError,{slug: string;data: BodyType<RegistryUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}

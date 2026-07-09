@@ -17,4 +17,3 @@ export * from './registry';
 export * from './registryInput';
 export * from './registryManageView';
 export * from './registryUpdate';
-export * from './registryWithToken';

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useLocation } from "wouter";
 import { useCreateRegistry } from "@workspace/api-client-react";
-import { useLocalRegistries, formatNaira } from "@/hooks/use-local-registries";
+import { formatNaira } from "@/lib/format-naira";
 import { useToast } from "@/hooks/use-toast";
 import { OccasionType, InvestmentType } from "@workspace/api-client-react";
 
@@ -64,7 +64,6 @@ export default function CreateRegistry() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const createRegistry = useCreateRegistry();
-  const { addRegistry } = useLocalRegistries();
 
   const form = useForm<CreateRegistryForm>({
     resolver: zodResolver(createRegistrySchema),
@@ -87,27 +86,16 @@ export default function CreateRegistry() {
       { data },
       {
         onSuccess: (registry) => {
-          // Save to local storage
-          addRegistry({
-            id: registry.id,
-            slug: registry.slug,
-            title: registry.title,
-            editToken: registry.editToken,
-            createdAt: registry.createdAt,
-          });
-
           toast({
             title: "Registry Created!",
             description: "Your investment registry is live and ready to share.",
           });
-
-          // Redirect to the management page (which will display the share link)
           setLocation(`/r/${registry.slug}/manage`);
         },
         onError: (err: any) => {
           toast({
             title: "Creation Failed",
-            description: err.error || "An unexpected error occurred.",
+            description: err?.error || "An unexpected error occurred.",
             variant: "destructive",
           });
         },
@@ -120,7 +108,8 @@ export default function CreateRegistry() {
       <div className="mb-10">
         <h1 className="text-4xl font-display font-bold mb-4">Start Your Registry</h1>
         <p className="text-lg text-muted-foreground">
-          Set up your celebration fund in minutes. Tell your story, set a goal, and choose how you want to invest.
+          Set up your celebration fund in minutes. Tell your story, set a goal, and choose how you
+          want to invest.
         </p>
       </div>
 
@@ -137,7 +126,6 @@ export default function CreateRegistry() {
         <CardContent className="pt-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -217,10 +205,10 @@ export default function CreateRegistry() {
                   <FormItem>
                     <FormLabel>The Story</FormLabel>
                     <FormControl>
-                      <Textarea 
+                      <Textarea
                         placeholder="Tell your guests why this investment matters to you..."
                         className="resize-none"
-                        {...field} 
+                        {...field}
                       />
                     </FormControl>
                     <FormDescription>A heartfelt note increases contributions.</FormDescription>
@@ -266,26 +254,32 @@ export default function CreateRegistry() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="text-lg">Investment Vehicle</FormLabel>
-                    <FormDescription className="mb-4">Where should the pooled funds go?</FormDescription>
+                    <FormDescription className="mb-4">
+                      Where should the pooled funds go?
+                    </FormDescription>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {Object.entries(INVESTMENT_LABELS).map(([val, label]) => {
                         const isSelected = field.value === val;
                         return (
-                          <div 
+                          <div
                             key={val}
                             onClick={() => field.onChange(val)}
                             className={`cursor-pointer p-4 rounded-xl border-2 transition-all ${
-                              isSelected 
-                                ? "border-primary bg-primary/10 shadow-[0_0_15px_rgba(245,158,11,0.1)]" 
+                              isSelected
+                                ? "border-primary bg-primary/10 shadow-sm"
                                 : "border-border hover:border-primary/50 bg-background"
                             }`}
                           >
                             <div className="font-bold text-lg mb-1">{label}</div>
                             <div className="text-sm text-muted-foreground">
-                              {val === InvestmentType.stocks_etfs && "Build long-term wealth through global equities."}
-                              {val === InvestmentType.high_yield_savings && "Safe, steady interest on your principal."}
-                              {val === InvestmentType.business_capital && "Direct funding for your entrepreneurial venture."}
-                              {val === InvestmentType.crypto && "High-growth potential in digital assets."}
+                              {val === InvestmentType.stocks_etfs &&
+                                "Build long-term wealth through global equities."}
+                              {val === InvestmentType.high_yield_savings &&
+                                "Safe, steady interest on your principal."}
+                              {val === InvestmentType.business_capital &&
+                                "Direct funding for your entrepreneurial venture."}
+                              {val === InvestmentType.crypto &&
+                                "High-growth potential in digital assets."}
                             </div>
                           </div>
                         );
@@ -297,20 +291,21 @@ export default function CreateRegistry() {
               />
 
               <div className="pt-6">
-                <Button 
-                  type="submit" 
-                  size="lg" 
+                <Button
+                  type="submit"
+                  size="lg"
                   className="w-full text-lg h-14"
                   disabled={createRegistry.isPending}
                 >
                   {createRegistry.isPending ? (
-                    <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Creating Registry...</>
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Creating Registry...
+                    </>
                   ) : (
                     "Launch Registry"
                   )}
                 </Button>
               </div>
-
             </form>
           </Form>
         </CardContent>

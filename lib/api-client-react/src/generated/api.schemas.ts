@@ -38,7 +38,7 @@ export const InvestmentType = {
 } as const;
 
 /**
- * Public view of a registry (no edit token)
+ * Public view of a registry
  */
 export interface Registry {
   id: string;
@@ -55,10 +55,6 @@ export interface Registry {
   contributorCount: number;
   createdAt: string;
 }
-
-export type RegistryWithToken = Registry & {
-  editToken: string;
-};
 
 export interface Contribution {
   id: string;

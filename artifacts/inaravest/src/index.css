@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@500;600;700;800&display=swap');
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@clerk/themes/shadcn.css';
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -62,85 +64,88 @@
 }
 
 :root {
-  /* Enforce Dark Theme everywhere to match the requested "calm dark UI" */
-  --background: 154 50% 6%;
-  --foreground: 154 20% 95%;
+  /* "Vault Blue" — a clean, trustworthy digital-bank palette: light neutral
+     surfaces, deep blue as the primary trust signal, and a crisp sky-blue
+     accent for growth/momentum cues. Replaces the earlier dark green/yellow
+     theme, which was hard to read. */
+  --background: 210 45% 98%;
+  --foreground: 222 47% 11%;
 
-  --card: 154 45% 9%;
-  --card-foreground: 154 20% 95%;
-  --card-border: 154 40% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 214 32% 91%;
 
-  --popover: 154 45% 9%;
-  --popover-foreground: 154 20% 95%;
-  --popover-border: 154 40% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 214 32% 91%;
 
-  --primary: 38 92% 55%;
-  --primary-foreground: 38 92% 10%;
+  --primary: 217 91% 40%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 154 40% 15%;
-  --secondary-foreground: 154 20% 95%;
+  --secondary: 214 32% 95%;
+  --secondary-foreground: 222 47% 11%;
 
-  --muted: 154 40% 15%;
-  --muted-foreground: 154 15% 65%;
+  --muted: 214 32% 95%;
+  --muted-foreground: 215 16% 47%;
 
-  --accent: 38 92% 55%;
-  --accent-foreground: 38 92% 10%;
+  --accent: 199 89% 48%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 154 40% 15%;
-  --input: 154 40% 15%;
-  --ring: 38 92% 55%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 217 91% 40%;
 
   --app-font-sans: 'Plus Jakarta Sans', sans-serif;
   --app-font-display: 'Syne', sans-serif;
   
   --radius: 1rem;
 
-  --chart-1: 38 92% 55%;
-  --chart-2: 154 60% 40%;
-  --chart-3: 154 40% 20%;
-  --chart-4: 38 92% 40%;
-  --chart-5: 154 80% 60%;
+  --chart-1: 217 91% 40%;
+  --chart-2: 199 89% 48%;
+  --chart-3: 222 47% 25%;
+  --chart-4: 172 66% 40%;
+  --chart-5: 217 60% 65%;
 
-  --sidebar: 154 45% 9%;
-  --sidebar-foreground: 154 20% 95%;
-  --sidebar-border: 154 40% 15%;
-  --sidebar-primary: 38 92% 55%;
-  --sidebar-primary-foreground: 38 92% 10%;
-  --sidebar-accent: 154 40% 15%;
-  --sidebar-accent-foreground: 154 20% 95%;
-  --sidebar-ring: 38 92% 55%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 214 32% 91%;
+  --sidebar-primary: 217 91% 40%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 214 32% 95%;
+  --sidebar-accent-foreground: 222 47% 11%;
+  --sidebar-ring: 217 91% 40%;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.5);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --shadow: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.08);
+  --shadow-md: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.1);
 }
 
 .dark {
-  --background: 154 50% 6%;
-  --foreground: 154 20% 95%;
-  --card: 154 45% 9%;
-  --card-foreground: 154 20% 95%;
-  --card-border: 154 40% 15%;
-  --popover: 154 45% 9%;
-  --popover-foreground: 154 20% 95%;
-  --popover-border: 154 40% 15%;
-  --primary: 38 92% 55%;
-  --primary-foreground: 38 92% 10%;
-  --secondary: 154 40% 15%;
-  --secondary-foreground: 154 20% 95%;
-  --muted: 154 40% 15%;
-  --muted-foreground: 154 15% 65%;
-  --accent: 38 92% 55%;
-  --accent-foreground: 38 92% 10%;
-  --destructive: 0 84% 60%;
+  --background: 210 45% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 214 32% 91%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 214 32% 91%;
+  --primary: 217 91% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 214 32% 95%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 214 32% 95%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 199 89% 48%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 154 40% 15%;
-  --input: 154 40% 15%;
-  --ring: 38 92% 55%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 217 91% 40%;
 }
 
 @layer base {

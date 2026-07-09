@@ -1,1 +1,2 @@
 - [Orval path+query param collision](orval-param-collision.md) — combined path+query params on one operation break codegen; use a header instead.
+- [drizzle-kit push interactive prompt](drizzle-kit-interactive-prompt.md) — push hangs on column conflicts in non-TTY; apply DDL via SQL first, then re-run push to confirm no diff.

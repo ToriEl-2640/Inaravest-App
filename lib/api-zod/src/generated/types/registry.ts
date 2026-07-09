@@ -9,7 +9,7 @@ import type { InvestmentType } from './investmentType';
 import type { OccasionType } from './occasionType';
 
 /**
- * Public view of a registry (no edit token)
+ * Public view of a registry
  */
 export interface Registry {
   id: string;

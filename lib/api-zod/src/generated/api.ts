@@ -18,7 +18,7 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary Create a new investment gift registry
+ * @summary Create a new investment gift registry (requires sign-in)
  */
 
 
@@ -48,9 +48,27 @@ export const CreateRegistryResponse = zod.object({
   "creatorName": zod.string(),
   "contributorCount": zod.number(),
   "createdAt": zod.coerce.date()
-}).describe('Public view of a registry (no edit token)').and(zod.object({
-  "editToken": zod.string()
-}))
+}).describe('Public view of a registry')
+
+
+/**
+ * @summary List registries created by the signed-in user
+ */
+export const ListMyRegistriesResponseItem = zod.object({
+  "id": zod.string(),
+  "slug": zod.string(),
+  "occasion": zod.enum(['wedding', 'graduation', 'baby_arrival', 'business_launch', 'housewarming', 'birthday', 'retirement', 'custom']),
+  "customOccasionLabel": zod.string().nullable(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "goalAmount": zod.number(),
+  "currentAmount": zod.number(),
+  "investmentType": zod.enum(['stocks_etfs', 'high_yield_savings', 'business_capital', 'crypto']),
+  "creatorName": zod.string(),
+  "contributorCount": zod.number(),
+  "createdAt": zod.coerce.date()
+}).describe('Public view of a registry')
+export const ListMyRegistriesResponse = zod.array(ListMyRegistriesResponseItem)
 
 
 /**
@@ -73,18 +91,14 @@ export const GetRegistryResponse = zod.object({
   "creatorName": zod.string(),
   "contributorCount": zod.number(),
   "createdAt": zod.coerce.date()
-}).describe('Public view of a registry (no edit token)')
+}).describe('Public view of a registry')
 
 
 /**
- * @summary Update a registry (requires edit token)
+ * @summary Update a registry (requires sign-in as the creator)
  */
 export const UpdateRegistryParams = zod.object({
   "slug": zod.coerce.string()
-})
-
-export const UpdateRegistryHeader = zod.object({
-  "X-Edit-Token": zod.string()
 })
 
 
@@ -111,7 +125,7 @@ export const UpdateRegistryResponse = zod.object({
   "creatorName": zod.string(),
   "contributorCount": zod.number(),
   "createdAt": zod.coerce.date()
-}).describe('Public view of a registry (no edit token)')
+}).describe('Public view of a registry')
 
 
 /**
@@ -119,10 +133,6 @@ export const UpdateRegistryResponse = zod.object({
  */
 export const GetRegistryForManagementParams = zod.object({
   "slug": zod.coerce.string()
-})
-
-export const GetRegistryForManagementHeader = zod.object({
-  "X-Edit-Token": zod.string()
 })
 
 export const GetRegistryForManagementResponse = zod.object({
@@ -138,7 +148,7 @@ export const GetRegistryForManagementResponse = zod.object({
   "creatorName": zod.string(),
   "contributorCount": zod.number(),
   "createdAt": zod.coerce.date()
-}).describe('Public view of a registry (no edit token)').and(zod.object({
+}).describe('Public view of a registry').and(zod.object({
   "contributions": zod.array(zod.object({
   "id": zod.string(),
   "registryId": zod.string(),

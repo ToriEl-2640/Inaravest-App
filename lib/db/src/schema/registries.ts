@@ -29,7 +29,7 @@ export const investmentTypeValues = [
 export const registriesTable = pgTable("registries", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
-  editToken: text("edit_token").notNull(),
+  creatorUserId: text("creator_user_id"),
   occasion: text("occasion").notNull(),
   customOccasionLabel: text("custom_occasion_label"),
   title: text("title").notNull(),
