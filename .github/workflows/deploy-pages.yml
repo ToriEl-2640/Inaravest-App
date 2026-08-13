@@ -36,12 +36,15 @@ jobs:
         run: pnpm install
 
       - name: Build
+        env:
+          PORT: 3000
+          BASE_PATH: /Inaravest-App/
         run: pnpm build
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v2
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: 'artifacts/inaravest/dist'
+          path: 'artifacts/inaravest/dist/public'
 
   deploy:
     environment:
